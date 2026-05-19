@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 *.pyo
 .DS_Store
+*.csv
+*.png
+*.pdf
+*.md
+BART.py
+Wage.csv
+Default.csv

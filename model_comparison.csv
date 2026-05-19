@@ -1,6 +1,0 @@
-Model,Train RMSE,Test RMSE,CV RMSE,Test MAE,Test R²
-Baseline Linear,33.964,33.9151,,23.1962,0.3459
-Lasso (CV-tuned),34.0045,33.9903,34.0529,23.2233,0.3429
-Nonlinear (Natural spline (df=6)),33.6452,33.6935,33.9071,23.0798,0.3544
-Regression Tree,33.1789,36.3188,34.991,24.7555,0.2498
-Random Forest,32.5029,34.4056,33.9104,23.5143,0.3268
