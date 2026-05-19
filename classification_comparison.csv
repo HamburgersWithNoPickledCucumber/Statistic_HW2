@@ -1,0 +1,7 @@
+Model,Misclass Rate,AUC,Accuracy
+Baseline Logistic,0.0243,0.9517,0.9757
+Extended Logistic (balance × student),0.0243,0.9512,0.9757
+Classification Tree,0.023,0.9399,0.977
+Bagging,0.029,0.8981,0.971
+Random Forest,0.024,0.9466,0.976
+Gradient Boosting,0.0247,0.9477,0.9753

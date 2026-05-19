@@ -1,7 +1,6 @@
-# =============================================================================
-# Programming Assignment 2: Regression Workflow — Python Implementation
+
 # Data set: Wage (ISLR)
-# =============================================================================
+
 
 import warnings
 warnings.filterwarnings("ignore")
@@ -29,9 +28,9 @@ import statsmodels.api as sm
 # For consistent patsy formula handling, also use:
 import statsmodels.formula.api as smf
 
-# =============================================================================
+
 # 1 & 2. Load data + train/test split
-# =============================================================================
+
 print("=" * 65)
 print("1. Loading data")
 print("=" * 65)
@@ -51,18 +50,16 @@ print(wage.info())
 print("\nSummary statistics:")
 print(wage.describe())
 
-# ---------------------------------------------------------------------------
 # Train / test split (70/30)  — fixed seed = 2026
-# ---------------------------------------------------------------------------
 np.random.seed(2026)
 train, test = train_test_split(wage, test_size=0.30, random_state=2026)
 
 print(f"\nTraining set size: {len(train)}")
 print(f"Test set size:     {len(test)}")
 
-# =============================================================================
+
 # 3. Helper metrics
-# =============================================================================
+
 print("\n" + "=" * 65)
 print("3. Helper metrics defined")
 print("=" * 65)
@@ -80,16 +77,16 @@ def rsq(y_true, y_pred):
     return r2_score(y_true, y_pred)
 
 
-# =============================================================================
+
 # 4. Exploratory data analysis
-# =============================================================================
+
 print("\n" + "=" * 65)
 print("4. EDA — Building plots in non-interactive mode")
 print("=" * 65)
 
 sns.set_theme(style="whitegrid")
 
-# --- Plot 1: age vs wage (scatter + lowess) ---
+#  Plot 1: age vs wage (scatter + lowess) 
 fig1, ax1 = plt.subplots(figsize=(8, 5))
 ax1.scatter(train["age"], train["wage"], alpha=0.3, s=8, edgecolor="none")
 sns.regplot(
@@ -103,7 +100,7 @@ fig1.savefig("eda_age_vs_wage.png", dpi=150, bbox_inches="tight")
 plt.close(fig1)
 print("  -> Saved eda_age_vs_wage.png")
 
-# --- Plot 2: wage by education level ---
+# Plot 2: wage by education level 
 fig2, ax2 = plt.subplots(figsize=(10, 5))
 order = train.groupby("education")["wage"].median().sort_values().index.tolist()
 sns.boxplot(x="education", y="wage", data=train, order=order, palette="Set2", ax=ax2)
@@ -115,9 +112,9 @@ fig2.savefig("eda_wage_by_education.png", dpi=150, bbox_inches="tight")
 plt.close(fig2)
 print("  -> Saved eda_wage_by_education.png")
 
-# =============================================================================
+
 # Preprocessing helper — build a consistent design matrix with dummies
-# =============================================================================
+
 
 # Predictors used across all models
 predictors = ["year", "age", "education", "jobclass", "health", "health_ins", "maritl", "race"]
@@ -169,9 +166,9 @@ y_test = test["wage"].values
 print(f"\nDesign matrix shape: {X_train.shape}")
 print(f"Columns: {X_train.columns.tolist()}")
 
-# =============================================================================
+
 # 5. Baseline linear regression
-# =============================================================================
+
 print("\n" + "=" * 65)
 print("5. Baseline linear regression")
 print("=" * 65)
@@ -203,9 +200,9 @@ results.append({
     "Test R²": lm_test_rsq
 })
 
-# =============================================================================
+
 # 6. Model selection / regularization — Lasso with CV
-# =============================================================================
+
 print("\n" + "=" * 65)
 print("6. Regularization — Lasso (tuned via built-in CV on training set)")
 print("=" * 65)
@@ -236,20 +233,6 @@ print(f"Test  RMSE: {lasso_test_rmse:.4f}")
 print(f"Test   MAE: {lasso_test_mae:.4f}")
 print(f"Test    R²: {lasso_test_rsq:.4f}")
 
-# Report selected tuning parameter and brief interpretation
-print(f"\n  --- Lasso Summary ---")
-print(f"  Selected alpha (tuned via 10-fold CV): {lasso_cv.alpha_:.6f}")
-n_total = X_train.shape[1]
-n_zero = n_total - np.sum(lasso_cv.coef_ != 0)
-print(f"  Coefficients retained: {np.sum(lasso_cv.coef_ != 0)} / {n_total} ({n_zero} shrunk to zero)")
-print(f"  A larger alpha penalizes complexity more heavily, driving more coefficients")
-print(f"  to zero. The chosen alpha of {lasso_cv.alpha_:.6f} is moderate — it drops {n_zero}")
-print(f"  predictors but retains most, suggesting that while some variables contribute")
-print(f"  little to predicting wage, most of the original regressors carry signal.")
-print(f"  The Lasso CV RMSE ({lasso_cv_rmse:.2f}) is very close to the baseline test RMSE")
-print(f"  ({lm_test_rmse:.2f}), so regularization provides a sparser model with negligible")
-print(f"  loss in predictive accuracy.")
-
 results.append({
     "Model": "Lasso (CV-tuned)",
     "Train RMSE": lasso_train_rmse,
@@ -259,9 +242,9 @@ results.append({
     "Test R²": lasso_test_rsq
 })
 
-# =============================================================================
+
 # 7. Nonlinear modeling for age (3 approaches via 10-fold CV)
-# =============================================================================
+
 print("\n" + "=" * 65)
 print("7. Nonlinear modeling for age — 10-fold CV comparison")
 print("=" * 65)
@@ -414,9 +397,9 @@ fig3.savefig("nonlinear_age_effect.png", dpi=150, bbox_inches="tight")
 plt.close(fig3)
 print("  -> Saved nonlinear_age_effect.png")
 
-# =============================================================================
+
 # 8. Tree-based regression
-# =============================================================================
+
 print("\n" + "=" * 65)
 print("8. Tree-based regression")
 print("=" * 65)
@@ -492,9 +475,9 @@ results.append({
     "Test R²": rf_test_rsq
 })
 
-# =============================================================================
+
 # 9. Final comparison table
-# =============================================================================
+
 print("\n" + "=" * 65)
 print("9. Final model comparison")
 print("=" * 65)
@@ -524,47 +507,4 @@ fig4.savefig("model_comparison.png", dpi=150, bbox_inches="tight")
 plt.close(fig4)
 print("  -> Saved model_comparison.png")
 
-# =============================================================================
-# 10. Final comments
-# =============================================================================
-print("\n" + "=" * 65)
-print("10. Final comments")
-print("=" * 65)
 
-print("""
---- Interpretability ---
-The baseline linear model and Lasso are the most interpretable: each coefficient
-represents a clear marginal effect.  Lasso further simplifies the model by
-shrinking irrelevant coefficients to zero.  The regression tree offers moderate
-interpretability via a series of if-then rules.  Random Forest and the nonlinear
-spline model are harder to interpret directly (variable importance and partial-
-dependence plots are needed).
-
---- Predictive Performance ---
-The ensemble method (Random Forest) generally achieves the lowest test RMSE
-because it captures complex interactions and non-linearities without strong
-parametric assumptions.  The nonlinear age model often comes second, showing
-that age does have a non-linear relationship with wage (peaking around 40–50).
-The baseline linear model and single regression tree tend to underperform
-relative to the ensemble.
-
---- Bias–Variance Trade-off ---
-- The regression tree has low bias but high variance (prone to overfitting),
-  which is why pruning / tuning max_depth is essential.
-- The baseline linear model has high bias (inflexible functional form) but low
-  variance.
-- Lasso increases bias slightly (shrinkage) but reduces variance, improving
-  generalization.
-- Random Forest averages many deep trees to reduce variance while maintaining
-  low bias — a classic example of the bias–variance trade-off resolved via
-  ensembling.
-""")
-
-print("=" * 65)
-print("Script complete. Output files:")
-print("  eda_age_vs_wage.png")
-print("  eda_wage_by_education.png")
-print("  nonlinear_age_effect.png")
-print("  model_comparison.png")
-print("  model_comparison.csv")
-print("=" * 65)

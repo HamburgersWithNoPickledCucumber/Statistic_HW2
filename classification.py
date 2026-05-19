@@ -1,8 +1,4 @@
-# =============================================================================
-# Programming Assignment 2 — Part II: Classification Workflow
 # Data set: Default (ISLR)
-# Python Implementation
-# =============================================================================
 
 import warnings
 warnings.filterwarnings("ignore")
@@ -29,9 +25,7 @@ from sklearn.preprocessing import OneHotEncoder
 
 from patsy import dmatrix
 
-# =============================================================================
 # 1. Load data
-# =============================================================================
 print("=" * 65)
 print("1. Loading Default dataset")
 print("=" * 65)
@@ -54,9 +48,7 @@ print(default.describe())
 # Target: binary coding for sklearn
 default["default_bin"] = (default["default"] == "Yes").astype(int)
 
-# =============================================================================
 # 2. Stratified train / test split (70/30)
-# =============================================================================
 print("\n" + "=" * 65)
 print("2. Stratified train/test split")
 print("=" * 65)
@@ -71,9 +63,7 @@ print(f"Test set:     {len(test)}")
 print(f"\nClass balance (train): {train['default'].value_counts().to_dict()}")
 print(f"Class balance (test):  {test['default'].value_counts().to_dict()}")
 
-# =============================================================================
 # 3. Helper functions
-# =============================================================================
 print("\n" + "=" * 65)
 print("3. Helper functions defined")
 print("=" * 65)
@@ -91,9 +81,7 @@ def conf_mat(y_true, y_pred):
     return confusion_matrix(y_true, y_pred)
 
 
-# =============================================================================
 # 4. Exploratory data analysis
-# =============================================================================
 print("\n" + "=" * 65)
 print("4. EDA")
 print("=" * 65)
@@ -134,9 +122,7 @@ print(f"  A naive classifier always predicting 'No' would achieve {imbalance*100
 print(f"  Therefore, misclassification rate alone is misleading — we also examine")
 print(f"  confusion matrices and the trade-off between sensitivity and specificity.")
 
-# =============================================================================
 # Preprocessing: build design matrix
-# =============================================================================
 
 # For logistic regression we standardize numeric predictors
 # For tree-based models, standardization is not needed (but we reuse the same
@@ -178,9 +164,7 @@ test_student_dummy = (test["student"] == "Yes").astype(int).values.reshape(-1, 1
 X_train_tree = np.column_stack([train_num, train_student_dummy])
 X_test_tree = np.column_stack([test_num, test_student_dummy])
 
-# =============================================================================
 # 5. Baseline logistic regression
-# =============================================================================
 print("\n" + "=" * 65)
 print("5. Baseline logistic regression")
 print("=" * 65)
@@ -259,9 +243,7 @@ results_class.append({
     "Accuracy": accuracy_score(y_test, class_glm_test),
 })
 
-# =============================================================================
 # 6. Extended / nonlinear logistic models
-# =============================================================================
 print("\n" + "=" * 65)
 print("6. Extended logistic models (CV-tuned on training set)")
 print("=" * 65)
@@ -383,9 +365,7 @@ results_class.append({
     "Accuracy": accuracy_score(y_test, class_ext_test),
 })
 
-# =============================================================================
 # 7. Classification tree
-# =============================================================================
 print("\n" + "=" * 65)
 print("7. Classification tree (pruned via CV)")
 print("=" * 65)
@@ -418,9 +398,7 @@ results_class.append({
     "Accuracy": accuracy_score(y_test, class_tree_test),
 })
 
-# =============================================================================
 # 8. Ensemble classifiers
-# =============================================================================
 print("\n" + "=" * 65)
 print("8. Ensemble classifiers")
 print("=" * 65)
@@ -518,9 +496,7 @@ results_class.append({
     "Accuracy": accuracy_score(y_test, class_gb_test),
 })
 
-# =============================================================================
 # 9. Final comparison table
-# =============================================================================
 print("\n" + "=" * 65)
 print("9. Final model comparison")
 print("=" * 65)
@@ -575,44 +551,3 @@ fig3.savefig("classification_comparison.png", dpi=150, bbox_inches="tight")
 plt.close(fig3)
 print("  -> Saved classification_comparison.png")
 
-# =============================================================================
-# 10. Final comments
-# =============================================================================
-print("\n" + "=" * 65)
-print("10. Final comments")
-print("=" * 65)
-
-print("""
---- Interpretability ---
-Logistic regression (both baseline and extended) is the most interpretable model:
-coefficients have a clear interpretation as log-odds ratios.  The classification
-tree is also interpretable via its if-then decision rules.  Ensemble methods
-(bagging, random forest, boosting) sacrifice interpretability for accuracy and
-require variable-importance plots or SHAP values for explanation.
-
---- Predictive Performance ---
-Boosting and Random Forest typically achieve the highest AUC and lowest
-misclassification rates on this dataset.  The baseline logistic model performs
-surprisingly well given its simplicity, highlighting that balance is already
-a very strong linear predictor of default.  Extending the logistic model with
-splines or interactions often provides only marginal improvement, suggesting
-that the relationship between balance and default is approximately linear on
-the logit scale.
-
---- Class Imbalance ---
-Only ~3.3% of observations are defaults.  This imbalance makes misclassification
-rate a misleading metric: a model predicting "No" for everyone achieves ~96.7%
-accuracy.  AUC and careful examination of confusion matrices (especially false
-positives vs. false negatives) are essential.  In credit default prediction,
-false negatives (failing to identify a true default) are often more costly than
-false positives, so sensitivity (true positive rate) matters more than overall
-accuracy.
-""")
-
-print("=" * 65)
-print("Script complete. Output files:")
-print("  eda_default_predictors.png")
-print("  classification_roc.png")
-print("  classification_comparison.png")
-print("  classification_comparison.csv")
-print("=" * 65)
